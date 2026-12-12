@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=7fb5fb61-ab4e-4ed6-a5de-f6db2a1bcfb1
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=7fb5fb61-ab4e-4ed6-a5de-f6db2a1bcfb1
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=62924c1d-76a9-4869-922e-88cd514966d7
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yakk | Project</title>
+
+    <!-- ✅ IKON WEBSITE -->
+    <link rel="icon" href="https://files.catbox.moe/oauxzz.png">
+    <link rel="shortcut icon" href="https://files.catbox.moe/oauxzz.png">
+
+    <!-- ✅ reCAPTCHA DIMUAT DULU -->
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; }
+
+        /* ✅ LAYAR VERIFIKASI */
+        #layarRecaptcha {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+            padding: 16px;
+        }
+        #layarRecaptcha.sembunyi { display: none !important; }
+
+        .kotakRecaptcha {
+            background: white;
+            padding: 24px 20px;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            text-align: center;
+            width: 100%;
+            max-width: 320px;
+        }
+        .kotakRecaptcha h2 {
+            color: #1F2937;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        .g-recaptcha {
+            display: flex;
+            justify-content: center;
+            transform: scale(0.85);
+            transform-origin: center top;
+        }
+
+        /* ✅ ISI WEBSITE */
+        #isiWebsite { display: none; }
+        #isiWebsite.tampil { display: block; }
+
+        /* ✅ PERBAIKAN PENTING: Hapus panah ganda di select */
+        #daftarLagu {
+            -webkit-appearance: none !important;
+            -moz-appearance: none !important;
+            appearance: none !important;
+        }
+
+        /* LOADING SETELAH VERIFIKASI */
+        #layarLoading {
+            position: fixed;
+            inset: 0;
+            z-index: 99998;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 18px;
+            padding: 24px;
+            color: #fff;
+            background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
+            opacity: 0;
+            transition: opacity .35s ease;
+        }
+        #layarLoading.aktif { display: flex; }
+        #layarLoading.muncul { opacity: 1; }
+        .loading-logo {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid rgba(255,255,255,.9);
+            box-shadow: 0 12px 35px rgba(0,0,0,.2);
+            animation: logoPulse 1.2s ease-in-out infinite;
+        }
+        .loading-spinner {
+            width: 38px;
+            height: 38px;
+            border: 4px solid rgba(255,255,255,.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: loadingSpin .8s linear infinite;
+        }
+        .loading-track {
+            width: min(230px, 75vw);
+            height: 6px;
+            overflow: hidden;
+            border-radius: 99px;
+            background: rgba(255,255,255,.25);
+        }
+        .loading-track::after {
+            content: '';
+            display: block;
+            width: 42%;
+            height: 100%;
+            border-radius: inherit;
+            background: #fff;
+            animation: loadingBar 1.35s ease-in-out infinite;
+        }
+        @keyframes loadingSpin { to { transform: rotate(360deg); } }
+        @keyframes loadingBar {
+            0% { transform: translateX(-110%); }
+            100% { transform: translateX(250%); }
+        }
+        @keyframes logoPulse {
+            50% { transform: scale(1.06); }
+        }
+
+        /* MUNCUL SAAT MASUK VIEWPORT, MENGHILANG SAAT KELUAR */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(28px) scale(.985);
+            transition: opacity .55s ease, transform .55s cubic-bezier(.2,.7,.2,1);
+            will-change: opacity, transform;
+        }
+        .scroll-reveal.reveal-active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .scroll-reveal, #layarLoading, .loading-logo, .loading-spinner,
+            .loading-track::after {
+                animation: none !important;
+                transition: none !important;
+            }
+            .scroll-reveal { opacity: 1; transform: none; }
+        }
+    
+        /* ANIMASI TEKS */
+        .text-animated {
+            animation: textRise 850ms cubic-bezier(.2,.7,.2,1) both;
+        }
+        .text-animated-delay { animation-delay: 220ms; }
+        @keyframes textRise {
+            from { opacity: 0; transform: translateY(18px); filter: blur(5px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        /* TRANSISI SAAT PINDAH HALAMAN */
+        #pageTransition {
+            position: fixed;
+            inset: 0;
+            z-index: 100000;
+            pointer-events: none;
+            opacity: 0;
+            background: #171923;
+            transition: opacity 380ms ease;
+        }
+        #pageTransition.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        body.page-enter { animation: pageEnter 550ms ease both; }
+        @keyframes pageEnter {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .text-animated, body.page-enter { animation: none; }
+            #pageTransition { transition-duration: 1ms; }
+        }
+
+    
+        /* ROUTE VIEW + BACK BUTTON */
+        #generatorView { position: fixed; inset: 0; z-index: 9990; display: none; flex-direction: column; background: #f9fafb; opacity: 0; transition: opacity .28s ease; }
+        #generatorView.active { display: flex; }
+        #generatorView.visible { opacity: 1; }
+        .dark #generatorView { background: #1f2937; }
+        .generator-topbar { min-height: 58px; display: flex; align-items: center; gap: 14px; padding: 8px 14px; background: #fff; color: #1f2937; box-shadow: 0 2px 12px rgba(0,0,0,.10); z-index: 2; }
+        .dark .generator-topbar { background: #111827; color: #f9fafb; }
+        #backToMenu { border: 0; background: transparent; color: #6366f1; font-size: 16px; font-weight: 700; padding: 10px 4px; cursor: pointer; white-space: nowrap; }
+        #generatorTitle { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #generatorFrame { width: 100%; flex: 1; min-height: 0; border: 0; background: white; }
+        @media (prefers-reduced-motion: reduce) { #generatorView { transition: none; } }
+</style>
+
+    <!-- ✅ PWA -->
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIllhY2sgfCBQcm9qZWN0IiwKICAic2hvcnRfbmFtZSI6ICJZYWtiIFByb2plY3QiLAogICJkZXNjcmlwdGlvbiI6ICJ3ZWJzaXRlIGJlc2FnaWkgZ2VuZXJhdG9yIGRhbiBnYW1lcyBidWF0YW4gWWFrayIsCiAgInN0YXJ0X3VybCI6ICIvIiwKICAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwKICAiYmFja2dyb3VuZF9jb2xvciI6ICIjRkZGRkZGIiwKICAidGhlbWVfY29sb3IiOiAiIzYzNjZGMiIsCiAgImljb25zIjogWwogICAgewogICAgICAic3JjIjogImh0dHBzOi8vZmlsZXMuY2F0Ym94Lm1vZS9vYXV4enoucG5nIiwKICAgICAgInNpemVzIjogIjE5MngxOTIiLAogICAgICAidHlwZSI6ICJpbWFnZS9wbmcKICAgIH0KICBdCn0=">
+    <meta name="theme-color" content="#6366F1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Yakk Project">
+    <link rel="apple-touch-icon" href="https://files.catbox.moe/oauxzz.png">
+    <meta name="description" content="Di Website Ini Ada Beberapa Generator Dan Juga Games Buatan Yakk">
+
+    <!-- ✅ CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        utama: '#6366F1',
+                        gelap: '#1F2937',
+                        terang: '#F9FAFB'
+                    },
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .icon-img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
+        }
+    </style>
+
+    <!-- ✅ FUNGSI VERIFIKASI GLOBAL -->
+    <script>
+        window.berhasilRecaptcha = function(token) {
+            const layarVerifikasi = document.getElementById('layarRecaptcha');
+            const layarLoading = document.getElementById('layarLoading');
+            const isiWebsite = document.getElementById('isiWebsite');
+
+            layarVerifikasi.classList.add('sembunyi');
+            layarLoading.classList.add('aktif');
+            requestAnimationFrame(() => layarLoading.classList.add('muncul'));
+
+            // Tampilkan halaman setelah animasi loading selesai.
+            setTimeout(() => {
+                layarLoading.classList.remove('muncul');
+                setTimeout(() => {
+                    layarLoading.classList.remove('aktif');
+                    isiWebsite.classList.add('tampil');
+                    window.scrollTo(0, 0);
+                }, 350);
+            }, 1900);
+        };
+        window.kadaluarsaRecaptcha = function() {};
+    </script>
+
+<style id="yakk-theme-animation">
+/* Transisi warna saat tema diganti */
+html, body, body *, #menuTema, #tombolTema {
+    transition:
+      background-color .48s ease,
+      color .38s ease,
+      border-color .48s ease,
+      box-shadow .48s ease,
+      fill .38s ease;
+}
+#tombolTema {
+    transform-origin: center;
+    transition: transform .55s cubic-bezier(.2,.8,.2,1),
+                background-color .48s ease,
+                color .38s ease,
+                box-shadow .48s ease;
+}
+#tombolTema.theme-spin { transform: rotate(180deg) scale(1.12); }
+#tombolTema i { transition: transform .45s ease, opacity .3s ease; }
+#tombolTema.theme-spin i { transform: rotate(-180deg) scale(1.12); }
+#menuTema { transform-origin: top right; }
+#menuTema:not(.hidden) { animation: yakkThemeMenuIn .22s ease both; }
+@keyframes yakkThemeMenuIn {
+  from { opacity: 0; transform: translateY(-7px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html, body, body *, #menuTema, #tombolTema, #tombolTema i {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+</style>
+
+</head>
+<body class="bg-terang text-gelap dark:bg-gelap dark:text-terang min-h-screen font-sans">
+    <div id="pageTransition" aria-hidden="true"></div>
+
+    <!-- ✅ LAYAR VERIFIKASI -->
+    <div id="layarRecaptcha">
+        <div class="kotakRecaptcha">
+            <h2>🔒 Verifikasi Dulu Sebelum Masuk</h2>
+            <div class="g-recaptcha" 
+                 data-sitekey="6Len7UQuAAAAAFwC2wDOFJbb8Ju9C6KoDipMl_-q"
+                 data-callback="berhasilRecaptcha"
+                 data-expired-callback="kadaluarsaRecaptcha"
+                 data-size="normal"></div>
+        </div>
+    </div>
+
+    <!-- ✅ LOADING SETELAH VERIFIKASI -->
+    <div id="layarLoading" aria-live="polite" aria-label="Memuat Yakk Project">
+        <img class="loading-logo" src="https://files.catbox.moe/oauxzz.png" alt="Yakk Project">
+        <h2 class="text-2xl font-bold tracking-wide">Yakk | Project</h2>
+        <p class="text-sm text-white/85">Sedang menyiapkan website...</p>
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <div class="loading-track" aria-hidden="true"></div>
+    </div>
+
+    <!-- ✅ ISI WEBSITE -->
+    <div id="isiWebsite">
+    <div id="generatorView" aria-hidden="true">
+      <header class="generator-topbar">
+        <button id="backToMenu" type="button">‹--- Back</button>
+        <span id="generatorTitle">Generator</span>
+      </header>
+      <iframe id="generatorFrame" title="Generator Yakk" loading="eager" referrerpolicy="strict-origin-when-cross-origin" allow="clipboard-read; clipboard-write; fullscreen; autoplay" allowfullscreen></iframe>
+    </div>
+
+
+    <!-- ✅ TOMBOL GANTI TEMA KANAN ATAS -->
+    <div class="container mx-auto px-4 py-5 max-w-3xl flex justify-end">
+        <div class="relative">
+            <button id="tombolTema" class="bg-white dark:bg-gray-800 shadow-md rounded-full p-3 text-gelap dark:text-terang">
+                <i class="fa-solid fa-sun dark:hidden text-yellow-500"></i>
+                <i class="fa-solid fa-moon hidden dark:inline text-blue-400"></i>
+            </button>
+            <div id="menuTema" class="hidden absolute right-0 mt-2 w-40 bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden z-50 border border-gray-100 dark:border-gray-700">
+                <button id="temaTerang" class="w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2">
+                    <i class="fa-solid fa-sun text-yellow-500"></i> Tema Terang
+                </button>
+                <button id="temaGelap" class="w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2">
+                    <i class="fa-solid fa-moon text-blue-400"></i> Tema Gelap
+                </button>
+                <button id="temaSistem" class="w-full text-left px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2">
+                    <i class="fa-solid fa-desktop text-gray-500"></i> Ikuti Sistem
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✅ KONTEN UTAMA -->
+    <div class="container mx-auto px-4 py-4 max-w-3xl">
+
+        <div class="text-center mb-8">
+            <img src="https://files.catbox.moe/oauxzz.png" alt="Foto Profil Yakk" class="w-40 h-40 rounded-full object-cover border-4 border-utama mx-auto mb-4 shadow-md" style="display:block;visibility:visible;opacity:1;">
+            <div class="flex justify-center gap-8 mb-6">
+                <a href="https://wa.me/6285782158350" class="text-gray-700 dark:text-gray-300 hover:text-green-600 dark:hover:text-green-400 text-2xl"><i class="fab fa-whatsapp"></i></a>
+                <a href="https://www.tiktok.com/@manusiafavmu?_r=1&_t=ZS-96NngYibPDp" class="text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 text-2xl"><i class="fab fa-tiktok"></i></a>
+                <a href="https://www.instagram.com/arya_a981?igsh=MWJibGtvdWFwMjM1NA==" class="text-gray-700 dark:text-gray-300 hover:text-pink-600 dark:hover:text-pink-400 text-2xl"><i class="fab fa-instagram"></i></a>
+            </div>
+            <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold text-utama mb-3">Yakk | Project</h1>
+            <p class="text-gray-600 dark:text-gray-300 text-lg max-w-xl mx-auto">Di Website Ini Ada Beberapa Generator Dan Juga Games Buatan Yakk</p>
+        </div>
+
+        <!-- ✅ PEMUTAR LAGU -->
+        <div class="mb-12 p-5 bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-100 dark:border-gray-700">
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-music text-purple-500"></i> Pemutar Lagu
+            </h3>
+            <div class="relative mb-4">
+                <select id="daftarLagu" class="w-full p-3 pr-10 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-gray-100 outline-none cursor-pointer">
+                    <option value="https://files.catbox.moe/j9gujh.mp3" data-judul="Nina - .Feast">🎵 Nina - .Feast</option>
+                    <option value="https://files.catbox.moe/jjdjjl.mp3" data-judul="Bergema Sampai Selamanya - Nadhif">🎵 Bergema Sampai Selamanya - Nadhif B.</option>
+                    <option value="https://files.catbox.moe/z0tehx.mp3" data-judul="Mata Air - Hindia">🎵 Mata Air - Hindia</option>
+                    <option value="https://lagu-yakk.edgeone.dev/" data-judul="I'd like to watch you sleeping- Sal Priadi">🎵 I'd like to watch you sleeping- Sal Priadi</option>
+                </select>
+                <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+            </div>
+            <p id="judulLagu" class="text-sm text-purple-600 dark:text-purple-400 mb-3 font-medium">Sedang Diputar: Nina - .Feast</p>
+            <audio id="pemutarLagu" controls preload="auto" class="w-full h-12 rounded-lg outline-none">
+                <source id="sumberLagu" src="https://files.catbox.moe/j9gujh.mp3" type="audio/mpeg">
+                Browser kamu tidak mendukung pemutar audio.
+            
+            
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 text-center">✅ Pilih lagu dari daftar di atas • Tanpa batasan • Tidak perlu login</p>
+        </div>
+
+        <!-- ✅ DAFTAR LINK -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-12">
+            <a href="https://sociabuzz.com/yakk160513/tribe" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://ugc.production.linktr.ee/842dafa2-31af-4a3e-8ddb-641680757fea_1000603717.jpeg" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Support Melalui Sociabuzz</span>
+            </a>
+            <a href="https://bypass-by-yakk.edgeone.dev/" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://cdn.phototourl.com/anon/2026-11-28-690265bb-3ca2-4f06-8c4c-b98acf3adb18.png" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">SafeBypass</span>
+            </a>
+            <a href="https://shortlink-by-yakk.edgeone.dev/" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://cdn.phototourl.com/anon/2026-11-28-642bcaf4-3442-40ca-919f-7ea4d45604b4.png" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">ShortLink</span>
+            </a>
+            <a href="https://yakk-downloader.edgeone.dev/" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://clooud.my.id/uploder/uploads/AySSQp.png?utm_source=chatgpt.com" class="icon-img" alt="Yakk Downloader">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Downloader</span>
+            </a>
+            <a href="https://iqc-bubble-chat-yakk" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://ugc.production.linktr.ee/004397e5-0a54-4f5e-b93e-26e0c754eb05_1000591834.png" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Iphone Quoted Chat-IQC</span>
+            </a>
+            <a href="https://deploy-yakk.vercel.app/" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://ugc.production.linktr.ee/2d01297f-105f-4db5-88d1-912f249348fd_1000591077.jpeg" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Deployer</span>
+            </a>
+            <a href="https://fake-saldo-ovo-by-yakk.edgeone.dev/" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://ugc.production.linktr.ee/8f66553a-3c63-461a-8622-eb24976e47f1_1000594745.png" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Fake Ovo</span>
+            </a>
+            <a href="https://fake-saldo-gopay-by-yakk.edgeone.dev/" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://ugc.production.linktr.ee/28819931-b889-4a05-bbc6-95c6f5c1b322_1000583325.jpeg" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Fake Gopay</span>
+            </a>
+            <a href="https://fake-saldo-dana-by-yakk.netlify.app/" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://ugc.production.linktr.ee/58d4b00f-297c-4092-937e-05f9b0fa3abc_1000584028.jpeg" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Fake Dana</span>
+            </a>
+            <a href= "https://fake-call-ios-yakk.netlify.app" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://files.catbox.moe/ec689u.jpg" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Fake Call IOS</span>
+            </a>
+            <a href= "https://fake-call-android-yakk.netlify.app" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://files.catbox.moe/j9by4n.jpg" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Fake Call Android</span>
+            </a>
+            <a href="https://get-code-html-yakk.netlify.app/" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://plain-apac-prod-public.komododecks.com/202611/11/ItFCgmKVKdwSeM053zGN/image.jpg" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Get Code html</span>
+            </a>
+            <a href="https://fake-ig-yakk.vercel.app/" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://ugc.production.linktr.ee/d68bc3d5-3b33-4d83-ad57-3c2556053018_1000591577.png" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Fake IG</span>
+            </a>
+            <a href="https://post-ig-generator-yakk.netlify.app/" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://files.catbox.moe/gusqsb.jpg" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Fake Reels IG</span>
+            </a>
+            <a href="https://catatan-ig-yakk.netlify.app/" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://files.catbox.moe/i4hxz1.jpg" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Fake Catatan IG</span>
+            </a>
+            <a href="https://snaphtml-yakk.netlify.app/" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://plain-apac-prod-public.komododecks.com/202611/11/zpF537EnyL6fkQ6DZh7n/image.jpg" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">SnapHTML</span>
+            </a>
+            <a href="https://brat-img-yakk.vercel.app/" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://ugc.production.linktr.ee/85b30886-83e5-4b80-a10d-aad299bd4c44_1000593199.png" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Brat Image</span>
+            </a>
+            <a href= "https://anime-girl-quotes-yakk.netlify.app/" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://files.catbox.moe/uzf37g.jpg" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Anime Girl Quote</span>
+            </a>
+            <a href= "https://anime-boy-quotes-yakk.netlify.app/" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://files.catbox.moe/3kyl2p.jpg" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Anime Boy Quote</span>
+            </a>
+            <a href="https://preview-kode-html-yakk.netlify.app/" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://plain-apac-prod-public.komododecks.com/202611/11/t6zISmDg41tgWFsW8pOf/image.jpg" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Preview HTML</span>
+            </a>
+            <a href="https://quote-canvas-yakk.vercel.app/" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://ugc.production.linktr.ee/8607f2bb-d3a3-44b8-876c-790f4768d60a_1000596259.jpeg" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Quote Canvas</span>
+            </a>
+            <a href="https://cek-zodiak-yakk.netlify.app/" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://ugc.production.linktr.ee/5dcebea6-4e4c-4ac9-b893-fd05abc59b01_1000584556.jpeg" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Cek Zodiak</span>
+            </a>
+            <a href="https://car-dodge-yakk.netlify.app/" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://ugc.production.linktr.ee/6cc2c92d-b4c9-4eed-a4d2-dbfcd28c3362_1000584558.jpeg" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Game Mobil Menghindar</span>
+            </a>
+            <a href="https://tic-tac-toe-yakk.netlify.app/" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://ugc.production.linktr.ee/0c39c266-f8f4-4949-a4b6-dada406685ac_1000584559.jpeg" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Game Tic Tac Toe</span>
+            </a>
+            <a href="https://snake-game-yakk.netlify.app" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://plain-apac-prod-public.komododecks.com/202611/11/EQYK4n8gaFTCl5wpdMAH/image.jpg" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Game Ular</span>
+            </a>
+            <a href="https://chess-yakk.netlify.app" class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100 dark:border-gray-700">
+                <img src="https://plain-apac-prod-public.komododecks.com/202611/11/VoMnF3fMnfKrSGuMkp84/image.jpg" class="icon-img" alt="Icon">
+                <span class="font-medium text-gray-800 dark:text-gray-200">Game Chess</span>
+            </a>
+        </div>
+
+        <footer class="text-center text-gray-500 dark:text-gray-400 text-sm pb-8">
+            <p>&copy; 2026 By Yakk | Semua Hak Dilindungi</p>
+        </footer>
+
+    </div>
+    </div>
+
+    <!-- ✅ SCRIPT TEMA & LAGU (DIPASTIKAN JALAN!) -->
+    <script>
+        // === GANTI TEMA ===
+        const tombolTema = document.getElementById('tombolTema');
+        const menuTema = document.getElementById('menuTema');
+        const temaTerang = document.getElementById('temaTerang');
+        const temaGelap = document.getElementById('temaGelap');
+        const temaSistem = document.getElementById('temaSistem');
+        const html = document.documentElement;
+
+        tombolTema.addEventListener('click', (e) => {
+            e.stopPropagation();
+            menuTema.classList.toggle('hidden');
+        });
+        document.addEventListener('click', () => menuTema.classList.add('hidden'));
+
+        function setTema(mode) {
+            localStorage.setItem('temaPilihan', mode);
+
+            // Putar tombol dan haluskan perubahan warna seluruh halaman.
+            const temaBerubah = (mode === 'gelap' && !html.classList.contains('dark')) ||
+                (mode === 'terang' && html.classList.contains('dark')) ||
+                (mode === 'sistem' && (
+                    window.matchMedia('(prefers-color-scheme: dark)').matches !== html.classList.contains('dark')
+                ));
+
+            if (temaBerubah && tombolTema) {
+                tombolTema.classList.add('theme-spin');
+                window.setTimeout(() => tombolTema.classList.remove('theme-spin'), 560);
+            }
+
+            if (mode === 'gelap') html.classList.add('dark');
+            else if (mode === 'terang') html.classList.remove('dark');
+            else if (mode === 'sistem') {
+                window.matchMedia('(prefers-color-scheme: dark)').matches ? html.classList.add('dark') : html.classList.remove('dark');
+            }
+            menuTema.classList.add('hidden');
+        }
+        temaTerang.onclick = () => setTema('terang');
+        temaGelap.onclick = () => setTema('gelap');
+        temaSistem.onclick = () => setTema('sistem');
+
+        // Muat tema tersimpan
+        const simpanan = localStorage.getItem('temaPilihan');
+        simpanan ? setTema(simpanan) : setTema('sistem');
+
+        // === PEMUTAR LAGU ===
+        const daftarLagu = document.getElementById('daftarLagu');
+        const pemutarLagu = document.getElementById('pemutarLagu');
+        const sumberLagu = document.getElementById('sumberLagu');
+        const judulLagu = document.getElementById('judulLagu');
+
+        daftarLagu.addEventListener('change', function() {
+            const terpilih = this.options[this.selectedIndex];
+            sumberLagu.src = terpilih.value;
+            judulLagu.textContent = 'Sedang Diputar: ' + terpilih.dataset.judul;
+            pemutarLagu.load();
+        });
+
+        // === ANIMASI SCROLL REVEAL ===
+        const elemenAnimasi = document.querySelectorAll(
+            '#isiWebsite .text-center.mb-8, #isiWebsite .mb-12.p-5, #isiWebsite .grid a, #isiWebsite footer'
+        );
+
+        elemenAnimasi.forEach((elemen, index) => {
+            elemen.classList.add('scroll-reveal');
+            if (elemen.matches('.grid a')) {
+                elemen.style.transitionDelay = `${(index % 4) * 90}ms`;
+            }
+        });
+
+        if ('IntersectionObserver' in window) {
+            const pengamatScroll = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    // Keluar dari layar: memudar. Masuk lagi: muncul kembali.
+                    entry.target.classList.toggle('reveal-active', entry.isIntersecting);
+                });
+            }, {
+                threshold: 0.08,
+                rootMargin: '0px 0px -25px 0px'
+            });
+
+            elemenAnimasi.forEach(elemen => pengamatScroll.observe(elemen));
+        } else {
+            elemenAnimasi.forEach(elemen => elemen.classList.add('reveal-active'));
+        }
+    </script>
+
+    <script>
+        // === ANIMASI TEKS ===
+        document.addEventListener('DOMContentLoaded', () => {
+            const judul = document.querySelector('#isiWebsite h1');
+            const deskripsi = document.querySelector('#isiWebsite .text-center.mb-8 p');
+            if (judul) judul.classList.add('text-animated');
+            if (deskripsi) deskripsi.classList.add('text-animated', 'text-animated-delay');
+
+            // === PAGE TRANSITION + PAKSA SEMUA LINK DI TAB YANG SAMA ===
+            document.querySelectorAll('a[target]').forEach(a => a.removeAttribute('target'));
+
+            const layer = document.getElementById('pageTransition');
+            document.addEventListener('click', (event) => {
+                const link = event.target.closest('a[href]');
+                if (!link) return;
+
+                // Kartu generator ditangani router internal agar tidak reload dan kembali ke CAPTCHA.
+                if (link.closest('#isiWebsite .grid')) return;
+
+                // Abaikan klik khusus browser, tombol selain klik kiri, unduhan,
+                // tautan telepon/email, dan anchor dalam halaman yang sama.
+                if (event.defaultPrevented || event.button !== 0 ||
+                    event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+                    link.hasAttribute('download')) return;
+
+                const tujuan = new URL(link.href, window.location.href);
+                if (!['http:', 'https:'].includes(tujuan.protocol)) return;
+                if (tujuan.origin === window.location.origin &&
+                    tujuan.pathname === window.location.pathname &&
+                    tujuan.search === window.location.search &&
+                    tujuan.hash) return;
+                if (tujuan.href === window.location.href) return;
+
+                event.preventDefault();
+                link.removeAttribute('target');
+                layer.classList.add('active');
+                window.setTimeout(() => {
+                    window.location.assign(tujuan.href);
+                }, 420);
+            }, true);
+        });
+
+        // === NAVIGASI KARTU DI DALAM WEBSITE (TANPA PINDAH TAB) ===
+        const generatorView = document.getElementById('generatorView');
+        const generatorFrame = document.getElementById('generatorFrame');
+        const generatorTitle = document.getElementById('generatorTitle');
+        const backToMenu = document.getElementById('backToMenu');
+
+        function openGenerator(destination, title, push = true) {
+            let target;
+            try {
+                target = new URL(destination, window.location.href);
+                if (!['http:', 'https:'].includes(target.protocol)) return;
+            } catch (_) {
+                return;
+            }
+
+            const slug = (target.hostname + target.pathname)
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-|-$/g, '')
+                .slice(0, 70) || 'halaman';
+
+            generatorTitle.textContent = title || target.hostname;
+            if (push) {
+                const route = '/?open=' + encodeURIComponent(target.href) +
+                    '&title=' + encodeURIComponent(title || target.hostname);
+                history.pushState({
+                    generator: true,
+                    destination: target.href,
+                    title: title || target.hostname
+                }, '', route);
+            }
+
+            generatorView.classList.add('active');
+            generatorView.setAttribute('aria-hidden', 'false');
+            requestAnimationFrame(() => generatorView.classList.add('visible'));
+
+            if (generatorFrame.dataset.destination !== target.href) {
+                generatorFrame.dataset.destination = target.href;
+                generatorFrame.src = target.href;
+            }
+        }
+
+        function returnToMenu(push = true) {
+            generatorView.classList.remove('visible');
+            generatorView.setAttribute('aria-hidden', 'true');
+            if (push) history.pushState({home: true}, '', window.location.pathname);
+            setTimeout(() => {
+                if (!generatorView.classList.contains('visible')) {
+                    generatorView.classList.remove('active');
+                    generatorFrame.removeAttribute('src');
+                    delete generatorFrame.dataset.destination;
+                }
+            }, 280);
+        }
+
+        // Semua kartu, termasuk tautan yang sebelumnya belum masuk daftar route,
+        // dibuka di area konten yang sama seperti navigasi Yakk Project.
+        document.querySelectorAll('#isiWebsite .grid a[href]').forEach(link => {
+            link.removeAttribute('target');
+            link.addEventListener('click', event => {
+                if (event.defaultPrevented || event.button !== 0 ||
+                    event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+                    link.hasAttribute('download')) return;
+
+                event.preventDefault();
+                openGenerator(link.href, link.innerText.trim() || 'Halaman');
+            });
+        });
+
+        backToMenu.addEventListener('click', () => returnToMenu(true));
+
+        window.addEventListener('popstate', event => {
+            if (event.state && event.state.generator && event.state.destination) {
+                openGenerator(event.state.destination, event.state.title, false);
+                return;
+            }
+
+            const params = new URLSearchParams(window.location.search);
+            const destination = params.get('open');
+            if (destination) {
+                openGenerator(destination, params.get('title') || 'Halaman', false);
+            } else {
+                returnToMenu(false);
+            }
+        });
+
+        // Memulihkan halaman yang sedang dibuka setelah refresh.
+        const initialParams = new URLSearchParams(window.location.search);
+        const initialDestination = initialParams.get('open');
+        if (initialDestination) {
+            openGenerator(initialDestination, initialParams.get('title') || 'Halaman', false);
+        }
+
+    </script>
+</body>
+</html>
+
